@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة إدارة الإيفنت - AFAQ Stores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- إضافة مكتبة SheetJS لتصدير Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove, update, get, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDerI2KfEJxkN6BB7vbbfKIp5zoVwnp4AM",
+            authDomain: "news-f35d6.firebaseapp.com",
+            databaseURL: "https://news-f35d6-default-rtdb.firebaseio.com",
+            projectId: "news-f35d6",
+            storageBucket: "news-f35d6.firebasestorage.app",
+            messagingSenderId: "732894263757",
+            appId: "1:732894263757:web:53f28b8c7e68a0f0206c84"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // جعل المتغيرات متاحة عالمياً
+        window.firebaseDatabase = database;
+        window.firebaseRef = ref;
+        window.firebasePush = push;
+        window.firebaseSet = set;
+        window.firebaseOnValue = onValue;
+        window.firebaseRemove = remove;
+        window.firebaseUpdate = update;
+        window.firebaseGet = get;
+        window.firebaseQuery = query;
+        window.firebaseOrderByChild = orderByChild;
+        window.firebaseEqualTo = equalTo;
+        
+        console.log('Firebase initialized successfully');
+        
+        // الإشارة إلى أن Firebase جاهز
+        window.firebaseReady = true;
+        if (window.firebaseReadyCallback) {
+            window.firebaseReadyCallback();
+        }
+    </script>
+    
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .orange-gradient {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        }
+        .orange-gradient-light {
+            background: linear-gradient(135deg, #fdba74 0%, #fb923c 100%);
+        }
+        .orange-gradient-dark {
+            background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #fdba74 0%, #fb923c 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-secondary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-danger:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-success:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .input-field {
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+        .table-row-hover:hover {
+            background-color: #fff7ed;
+        }
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .action-btn {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .logo-container {
+            width: 3rem;
+            height: 3rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+        .logo-image {
+            width: 250%;
+            height: 250%;
+            object-fit: contain;
+            transform: scale(2);
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            .action-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* تنسيقات إضافية للجدول */
+        .latest-registration {
+            background-color: #fff7ed !important;
+            border-right: 4px solid #f97316;
+        }
+        
+        /* تنسيقات لجدول تسجيلات اليوم */
+        .daily-stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .daily-stats-table th,
+        .daily-stats-table td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .daily-stats-table th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+        }
+        
+        /* تنسيقات التنبيهات */
+        .notification {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            max-width: 400px;
+            margin: 0 auto;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* تنسيقات اسم المطور */
+        .developer-credit {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            color: lightgray;
+            font-size: 1rem;
+            font-weight: 350;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+        .developer-credit span {
+            color: lightgray;
+            font-weight: 350;
+        }
+        
+        /* تنسيقات إضافية لعرض آخر تسجيل */
+        .last-registration-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .last-registration-name {
+            font-weight: 600;
+            font-size: 1rem;
+            line-height: 1.2;
+        }
+        .last-registration-time {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        .last-registration-date {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .online {
+            background-color: #10B981;
+            color: white;
+        }
+        .offline {
+            background-color: #EF4444;
+            color: white;
+        }
+        .syncing {
+            background-color: #F59E0B;
+            color: white;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen font-sans">
+    <!-- حالة الاتصال -->
+    <div id="connectionStatus" class="connection-status offline">
+        <i class="fas fa-wifi"></i> جاري الاتصال...
+    </div>
+
+    <div class="min-h-screen p-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white rounded-2xl card-shadow p-6 mb-6 fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
+                        <div class="flex items-center">
+                            <div class="logo-container">
+                                <img src="afaq12.png" alt="AFAQ Stores" class="logo-image">
+                            </div>
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mr-3">AFAQ Stores</h1>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-sm md:text-base">🎯 لوحة إدارة الإيفنت - إدارة ومتابعة المسجلين في الإيفنت بشكل مباشر</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                        <button onclick="refreshData()" 
+                                class="btn-secondary flex items-center gap-2 w-full md:w-auto justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            تحديث
+                        </button>
+                        <div id="autoRefreshIndicator" class="bg-orange-500 text-white py-2 px-4 rounded-lg text-sm flex items-center gap-2 w-full md:w-auto justify-center">
+                            <div class="w-2 h-2 bg-white rounded-full pulse-animation"></div>
+                            تحديث تلقائي
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="orange-gradient text-white p-5 rounded-xl stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-orange-100 text-sm">إجمالي المسجلين</p>
+                                <p id="totalRegistrations" class="text-2xl md:text-3xl font-bold">0</p>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة آخر تسجيل -->
+                    <div class="orange-gradient-light text-white p-5 rounded-xl stat-card">
+                        <div class="flex items-center justify-between">
+                            <div class="last-registration-details">
+                                <p class="text-orange-100 text-sm">آخر تسجيل</p>
+                                <p id="lastRegistration" class="last-registration-name truncate max-w-[150px]">لا يوجد</p>
+                                <p id="lastRegistrationTime" class="last-registration-time">--:--</p>
+                                <p id="lastRegistrationDate" class="last-registration-date">--/--/----</p>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="orange-gradient-dark text-white p-5 rounded-xl stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-orange-100 text-sm">تسجيلات اليوم</p>
+                                <p id="todayRegistrations" class="text-2xl md:text-3xl font-bold">0</p>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-5 rounded-xl stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-orange-100 text-sm">إجراءات التصدير</p>
+                                <div class="flex gap-2 mt-2">
+                                    <button onclick="exportData()" class="text-xs md:text-sm font-semibold bg-white bg-opacity-20 px-2 py-1 rounded hover:bg-opacity-30 transition">📊 Excel</button>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- جدول تسجيلات اليوم -->
+                <div id="dailyStatsSection" class="mt-6 p-4 bg-orange-50 rounded-lg hidden">
+                    <h3 class="text-lg font-bold text-gray-800 mb-3">📊 تسجيلات اليوم حسب الوقت</h3>
+                    <div class="overflow-x-auto">
+                        <table class="daily-stats-table">
+                            <thead>
+                                <tr>
+                                    <th>الوقت</th>
+                                    <th>الاسم</th>
+                                    <th>رقم الموبايل</th>
+                                    <th>المدينة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="todayRegistrationsTable">
+                                <!-- سيتم ملؤها بالبيانات -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إضافة تسجيل جديد -->
+            <div class="bg-white rounded-2xl card-shadow p-6 mb-6 fade-in">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="bg-orange-100 text-orange-600 p-2 rounded-lg">➕</span>
+                    إضافة تسجيل جديد
+                </h2>
+                <form id="addRegistrationForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <input type="text" id="newName" placeholder="الاسم الكامل" required
+                               class="input-field">
+                    </div>
+                    <div>
+                        <input type="tel" id="newPhone" placeholder="رقم الموبايل" required
+                               class="input-field">
+                    </div>
+                    <div>
+                        <input type="text" id="newCity" placeholder="المدينة أو العنوان"
+                               class="input-field">
+                    </div>
+                    <button type="submit"
+                            class="btn-success flex items-center justify-center gap-2 md:col-span-3">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        إضافة
+                    </button>
+                </form>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="bg-white rounded-2xl card-shadow p-6 mb-6 fade-in">
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="flex-1 w-full">
+                        <div class="relative">
+                            <svg class="absolute right-3 top-3 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="🔍 البحث بالاسم أو رقم الموبايل أو المدينة..."
+                                    class="input-field pr-10">
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto">
+                        <button onclick="clearSearch()" 
+                                class="btn-secondary w-1/2 md:w-auto">
+                            مسح البحث
+                        </button>
+                        <button onclick="clearAllData()" 
+                                class="btn-danger w-1/2 md:w-auto flex items-center justify-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            مسح الكل
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registrations Table -->
+            <div class="bg-white rounded-2xl card-shadow overflow-hidden fade-in">
+                <div class="p-4 md:p-6 border-b border-gray-200">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                            <span class="bg-orange-100 text-orange-600 p-2 rounded-lg">📋</span>
+                            قائمة المسجلين
+                        </h2>
+                        <span id="filteredCount" class="text-gray-600 text-sm bg-gray-100 px-3 py-1 rounded-full"></span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gradient-to-r from-orange-50 to-orange-100">
+                            <tr>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">الاسم</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">رقم الموبايل</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">المدينة/العنوان</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">وقت التسجيل</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationsTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- اسم المطور -->
+            <div class="developer-credit fade-in">
+                Developed by. <span>Ibrahim Al Sharkawi</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التعديل -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">تعديل بيانات المسجل</h3>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="mb-4">
+                    <label for="editName" class="block text-sm font-medium text-gray-700 mb-1">الاسم</label>
+                    <input type="text" id="editName" class="input-field" required>
+                </div>
+                <div class="mb-4">
+                    <label for="editPhone" class="block text-sm font-medium text-gray-700 mb-1">رقم الموبايل</label>
+                    <input type="tel" id="editPhone" class="input-field" required>
+                </div>
+                <div class="mb-4">
+                    <label for="editCity" class="block text-sm font-medium text-gray-700 mb-1">المدينة/العنوان</label>
+                    <input type="text" id="editCity" class="input-field">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeEditModal()" class="btn-secondary flex-1">إلغاء</button>
+                    <button type="submit" class="btn-success flex-1">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة المتغيرات العالمية
+        window.firebaseReady = false;
+        window.connectionStatus = 'offline';
+        window.registrations = [];
+        window.filteredRegistrations = [];
+        window.currentEditId = null;
+        window.currentEditFirebaseId = null;
+        
+        // الانتظار حتى يتم تهيئة Firebase
+        window.firebaseReadyCallback = function() {
+            window.firebaseReady = true;
+            updateConnectionStatus('online');
+            loadData();
+        };
+        
+        // دالة للحصول على الوقت والتاريخ المصري بنظام 12 ساعة
+        function getEgyptDateTime() {
+            const now = new Date();
+            
+            // استخدام التوقيت المحلي لمصر (توقيت القاهرة)
+            const options = {
+                timeZone: 'Africa/Cairo',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true // استخدام نظام 12 ساعة
+            };
+            
+            const formatter = new Intl.DateTimeFormat('ar-EG', options);
+            const parts = formatter.formatToParts(now);
+            
+            // استخراج الأجزاء من النتيجة
+            let day, month, year, hour, minute, second, dayPeriod;
+            
+            for (const part of parts) {
+                switch (part.type) {
+                    case 'day': day = part.value; break;
+                    case 'month': month = part.value; break;
+                    case 'year': year = part.value; break;
+                    case 'hour': hour = part.value; break;
+                    case 'minute': minute = part.value; break;
+                    case 'second': second = part.value; break;
+                    case 'dayPeriod': dayPeriod = part.value; break;
+                }
+            }
+            
+            // تحويل "صباحًا" و"مساءً" إلى "صباحاً" و"مساءً"
+            const arabicDayPeriod = dayPeriod === 'ص' ? 'صباحاً' : 'مساءً';
+            
+            // الحصول على اليوم بالأسبوع
+            const dayOptions = { timeZone: 'Africa/Cairo', weekday: 'long' };
+            const dayFormatter = new Intl.DateTimeFormat('ar-EG', dayOptions);
+            const dayOfWeek = dayFormatter.format(now);
+            
+            return {
+                date: `${day}/${month}/${year}`,
+                time: `${hour}:${minute}:${second} ${arabicDayPeriod}`,
+                fullDateTime: `${day}/${month}/${year} ${hour}:${minute}:${second} ${arabicDayPeriod}`,
+                dateObject: new Date(now.toLocaleString("en-US", {timeZone: "Africa/Cairo"})),
+                dayOfWeek: dayOfWeek
+            };
+        }
+
+        // تحديث حالة الاتصال
+        function updateConnectionStatus(status) {
+            window.connectionStatus = status;
+            const statusElement = document.getElementById('connectionStatus');
+            
+            statusElement.className = `connection-status ${status}`;
+            
+            switch(status) {
+                case 'online':
+                    statusElement.innerHTML = '<i class="fas fa-wifi"></i> متصل بالإنترنت';
+                    break;
+                case 'offline':
+                    statusElement.innerHTML = '<i class="fas fa-wifi-slash"></i> غير متصل';
+                    break;
+                case 'syncing':
+                    statusElement.innerHTML = '<i class="fas fa-sync fa-spin"></i> جاري المزامنة';
+                    break;
+            }
+        }
+
+        // وظائف Firebase المحسنة
+        function saveToFirebase(registration) {
+            return new Promise((resolve, reject) => {
+                if (!window.firebaseReady) {
+                    reject(new Error('Firebase غير جاهز'));
+                    return;
+                }
+                
+                try {
+                    const registrationsRef = window.firebaseRef(window.firebaseDatabase, 'eventRegistrations');
+                    const newRegistrationRef = window.firebasePush(registrationsRef);
+                    
+                    window.firebaseSet(newRegistrationRef, registration)
+                        .then(() => {
+                            console.log('تم حفظ البيانات في Firebase بنجاح');
+                            resolve(newRegistrationRef.key);
+                        })
+                        .catch((error) => {
+                            console.error('خطأ في حفظ البيانات في Firebase:', error);
+                            reject(error);
+                        });
+                } catch (error) {
+                    console.error('خطأ في الاتصال بـ Firebase:', error);
+                    reject(error);
+                }
+            });
+        }
+
+        function getRegistrationsFromFirebase() {
+            return new Promise((resolve, reject) => {
+                if (!window.firebaseReady) {
+                    reject(new Error('Firebase غير جاهز'));
+                    return;
+                }
+                
+                try {
+                    const registrationsRef = window.firebaseRef(window.firebaseDatabase, 'eventRegistrations');
+                    
+                    window.firebaseOnValue(registrationsRef, (snapshot) => {
+                        const data = snapshot.val();
+                        if (data) {
+                            // تحويل البيانات من كائن إلى مصفوفة
+                            const registrations = Object.keys(data).map(key => {
+                                return {
+                                    firebaseId: key,
+                                    ...data[key]
+                                };
+                            });
+                            resolve(registrations);
+                        } else {
+                            resolve([]);
+                        }
+                    }, (error) => {
+                        console.error('خطأ في جلب البيانات من Firebase:', error);
+                        reject(error);
+                    });
+                } catch (error) {
+                    console.error('خطأ في الاتصال بـ Firebase:', error);
+                    reject(error);
+                }
+            });
+        }
+
+        function updateRegistrationInFirebase(firebaseId, updatedData) {
+            return new Promise((resolve, reject) => {
+                if (!window.firebaseReady) {
+                    reject(new Error('Firebase غير جاهز'));
+                    return;
+                }
+                
+                try {
+                    const registrationRef = window.firebaseRef(window.firebaseDatabase, `eventRegistrations/${firebaseId}`);
+                    
+                    window.firebaseUpdate(registrationRef, updatedData)
+                        .then(() => {
+                            console.log('تم تحديث البيانات في Firebase بنجاح');
+                            resolve();
+                        })
+                        .catch((error) => {
+                            console.error('خطأ في تحديث البيانات في Firebase:', error);
+                            reject(error);
+                        });
+                } catch (error) {
+                    console.error('خطأ في الاتصال بـ Firebase:', error);
+                    reject(error);
+                }
+            });
+        }
+
+        function deleteRegistrationFromFirebase(firebaseId) {
+            return new Promise((resolve, reject) => {
+                if (!window.firebaseReady) {
+                    reject(new Error('Firebase غير جاهز'));
+                    return;
+                }
+                
+                try {
+                    const registrationRef = window.firebaseRef(window.firebaseDatabase, `eventRegistrations/${firebaseId}`);
+                    
+                    window.firebaseRemove(registrationRef)
+                        .then(() => {
+                            console.log('تم حذف البيانات من Firebase بنجاح');
+                            resolve();
+                        })
+                        .catch((error) => {
+                            console.error('خطأ في حذف البيانات من Firebase:', error);
+                            reject(error);
+                        });
+                } catch (error) {
+                    console.error('خطأ في الاتصال بـ Firebase:', error);
+                    reject(error);
+                }
+            });
+        }
+
+        // التحقق من وجود الرقم في Firebase
+        function isPhoneRegisteredInFirebase(phone, excludeId = null) {
+            return new Promise((resolve, reject) => {
+                if (!window.firebaseReady) {
+                    resolve(false);
+                    return;
+                }
+                
+                try {
+                    const registrationsRef = window.firebaseRef(window.firebaseDatabase, 'eventRegistrations');
+                    const phoneQuery = window.firebaseQuery(
+                        registrationsRef, 
+                        window.firebaseOrderByChild('phone'), 
+                        window.firebaseEqualTo(phone)
+                    );
+                    
+                    window.firebaseGet(phoneQuery)
+                        .then((snapshot) => {
+                            if (snapshot.exists()) {
+                                const data = snapshot.val();
+                                const existingIds = Object.keys(data);
+                                // إذا كان هناك excludeId، تحقق إذا كان الرقم ينتمي لتسجيل آخر
+                                if (excludeId) {
+                                    const isSameRegistration = existingIds.some(id => 
+                                        data[id].firebaseId === excludeId || data[id].id === excludeId
+                                    );
+                                    resolve(!isSameRegistration && existingIds.length > 0);
+                                } else {
+                                    resolve(existingIds.length > 0);
+                                }
+                            } else {
+                                resolve(false);
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('خطأ في التحقق من الرقم:', error);
+                            reject(error);
+                        });
+                } catch (error) {
+                    console.error('خطأ في الاتصال بـ Firebase:', error);
+                    reject(error);
+                }
+            });
+        }
+
+        // تحميل البيانات من Firebase فقط
+        function loadData() {
+            try {
+                console.log('Loading data from Firebase...');
+                
+                // جلب البيانات من Firebase فقط
+                getRegistrationsFromFirebase()
+                    .then(firebaseRegistrations => {
+                        console.log('Firebase data loaded:', firebaseRegistrations.length, 'registrations');
+                        
+                        // ترتيب البيانات من الأحدث إلى الأقدم
+                        firebaseRegistrations.sort((a, b) => {
+                            try {
+                                const dateA = a.timestampDate ? new Date(a.timestampDate) : new Date(parseInt(a.id) || a.id);
+                                const dateB = b.timestampDate ? new Date(b.timestampDate) : new Date(parseInt(b.id) || b.id);
+                                return dateB - dateA; // ترتيب تنازلي (الأحدث أولاً)
+                            } catch (e) {
+                                console.error('Error sorting dates:', e);
+                                return 0;
+                            }
+                        });
+                        
+                        window.registrations = firebaseRegistrations;
+                        window.filteredRegistrations = [...firebaseRegistrations];
+                        updateDisplay();
+                        
+                        console.log('Data loaded successfully from Firebase');
+                    })
+                    .catch(error => {
+                        console.error('خطأ في تحميل البيانات من Firebase:', error);
+                        showNotification('❌ خطأ في تحميل البيانات من قاعدة البيانات', 'error');
+                        window.registrations = [];
+                        window.filteredRegistrations = [];
+                        updateDisplay();
+                    });
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showNotification('❌ خطأ في تحميل البيانات', 'error');
+            }
+        }
+
+        // تحديث العرض
+        function updateDisplay() {
+            updateStatistics();
+            updateTable();
+            updateTodayRegistrationsTable();
+        }
+
+        // تحديث الإحصائيات
+        function updateStatistics() {
+            const registrations = window.registrations || [];
+            document.getElementById('totalRegistrations').textContent = registrations.length;
+
+            if (registrations.length > 0) {
+                const lastReg = registrations[0]; // أول عنصر بعد الترتيب العكسي (الأحدث)
+                document.getElementById('lastRegistration').textContent = lastReg.name;
+                
+                // استخراج الوقت فقط من الطابع الزمني
+                let timeOnly = '--:--';
+                let dateOnly = '--/--/----';
+                let dayOfWeek = '';
+                
+                if (lastReg.timestamp) {
+                    const timeParts = lastReg.timestamp.split(' ');
+                    if (timeParts.length > 1) {
+                        timeOnly = timeParts[1]; // الوقت فقط
+                        dateOnly = timeParts[0]; // التاريخ فقط
+                        
+                        // استخراج اليوم من التاريخ
+                        try {
+                            const [day, month, year] = dateOnly.split('/');
+                            const dateObj = new Date(`${year}-${month}-${day}`);
+                            const dayOptions = { weekday: 'long' };
+                            const dayFormatter = new Intl.DateTimeFormat('ar-EG', dayOptions);
+                            dayOfWeek = dayFormatter.format(dateObj);
+                        } catch (e) {
+                            console.error('Error parsing date:', e);
+                        }
+                    }
+                }
+                
+                document.getElementById('lastRegistrationTime').textContent = timeOnly;
+                document.getElementById('lastRegistrationDate').textContent = `${dateOnly} (${dayOfWeek})`;
+            } else {
+                document.getElementById('lastRegistration').textContent = 'لا يوجد';
+                document.getElementById('lastRegistrationTime').textContent = '--:--';
+                document.getElementById('lastRegistrationDate').textContent = '--/--/----';
+            }
+
+            // حساب تسجيلات اليوم
+            const today = getEgyptDateTime();
+            const todayDateString = today.date; // تنسيق التاريخ: dd/mm/yyyy
+            
+            const todayCount = registrations.filter(reg => {
+                try {
+                    // استخراج التاريخ من timestamp
+                    if (reg.timestamp) {
+                        const timestampParts = reg.timestamp.split(' ');
+                        if (timestampParts.length > 0) {
+                            const regDate = timestampParts[0]; // التاريخ فقط
+                            return regDate === todayDateString;
+                        }
+                    }
+                    // إذا كان هناك timestampDate محفوظ
+                    if (reg.timestampDate) {
+                        const regDateObj = new Date(reg.timestampDate);
+                        const regDateFormatted = `${String(regDateObj.getDate()).padStart(2, '0')}/${String(regDateObj.getMonth() + 1).padStart(2, '0')}/${regDateObj.getFullYear()}`;
+                        return regDateFormatted === todayDateString;
+                    }
+                    return false;
+                } catch (e) {
+                    console.error('Error parsing date:', e);
+                    return false;
+                }
+            }).length;
+            
+            document.getElementById('todayRegistrations').textContent = todayCount;
+            
+            // إظهار/إخفاء قسم تسجيلات اليوم
+            const dailyStatsSection = document.getElementById('dailyStatsSection');
+            if (todayCount > 0) {
+                dailyStatsSection.classList.remove('hidden');
+            } else {
+                dailyStatsSection.classList.add('hidden');
+            }
+        }
+
+        // تحديث جدول تسجيلات اليوم
+        function updateTodayRegistrationsTable() {
+            const registrations = window.registrations || [];
+            const today = getEgyptDateTime();
+            const todayDateString = today.date;
+            
+            const todayRegistrations = registrations.filter(reg => {
+                try {
+                    if (reg.timestamp) {
+                        const timestampParts = reg.timestamp.split(' ');
+                        if (timestampParts.length > 0) {
+                            const regDate = timestampParts[0];
+                            return regDate === todayDateString;
+                        }
+                    }
+                    if (reg.timestampDate) {
+                        const regDateObj = new Date(reg.timestampDate);
+                        const regDateFormatted = `${String(regDateObj.getDate()).padStart(2, '0')}/${String(regDateObj.getMonth() + 1).padStart(2, '0')}/${regDateObj.getFullYear()}`;
+                        return regDateFormatted === todayDateString;
+                    }
+                    return false;
+                } catch (e) {
+                    return false;
+                }
+            });
+            
+            const tableBody = document.getElementById('todayRegistrationsTable');
+            
+            if (todayRegistrations.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-gray-500">
+                            لا توجد تسجيلات اليوم
+                        </td>
+                    </tr>
+                `;
+            } else {
+                // ترتيب تسجيلات اليوم من الأحدث إلى الأقدم
+                todayRegistrations.sort((a, b) => {
+                    try {
+                        const dateA = a.timestampDate ? new Date(a.timestampDate) : new Date(parseInt(a.id) || a.id);
+                        const dateB = b.timestampDate ? new Date(b.timestampDate) : new Date(parseInt(b.id) || b.id);
+                        return dateB - dateA;
+                    } catch (e) {
+                        return 0;
+                    }
+                });
+                
+                tableBody.innerHTML = todayRegistrations.map(reg => {
+                    // استخراج الوقت فقط
+                    let timeOnly = '--:--';
+                    if (reg.timestamp) {
+                        const timeParts = reg.timestamp.split(' ');
+                        if (timeParts.length > 1) {
+                            timeOnly = timeParts[1];
+                        }
+                    }
+                    
+                    return `
+                        <tr>
+                            <td>${timeOnly}</td>
+                            <td>${reg.name}</td>
+                            <td class="font-mono">${reg.phone}</td>
+                            <td>${reg.city || 'غير محدد'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // تحديث الجدول الرئيسي
+        function updateTable() {
+            const filteredRegistrations = window.filteredRegistrations || [];
+            const registrations = window.registrations || [];
+            
+            const tableBody = document.getElementById('registrationsTable');
+            const filteredCount = document.getElementById('filteredCount');
+
+            filteredCount.textContent = `عرض ${filteredRegistrations.length} من ${registrations.length}`;
+
+            if (filteredRegistrations.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <div class="text-6xl mb-4">📝</div>
+                                <p class="text-lg font-medium">لا يوجد مسجلين</p>
+                                <p class="text-sm">${registrations.length === 0 ? 'لم يتم تسجيل أي شخص حتى الآن' : 'لا توجد نتائج للبحث الحالي'}</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tableBody.innerHTML = filteredRegistrations.map((reg, index) => {
+                    // تحديد إذا كان هذا هو آخر تسجيل
+                    const isLatest = index === 0;
+                    
+                    return `
+                    <tr class="table-row-hover transition duration-200 ${isLatest ? 'latest-registration' : ''}">
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${index + 1}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 md:w-10 md:h-10 orange-gradient rounded-full flex items-center justify-center text-white text-sm font-bold ml-3">
+                                    ${reg.name.charAt(0)}
+                                </div>
+                                <div class="text-sm font-medium text-gray-900">${reg.name}</div>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 font-mono bg-orange-50 rounded">${reg.phone}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${reg.city || 'غير محدد'}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${reg.timestamp || 'غير محدد'}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                            <div class="action-buttons">
+                                <button onclick="openEditModal('${reg.firebaseId || reg.id}')"
+                                        class="action-btn text-orange-600 bg-orange-50 hover:bg-orange-100">
+                                    <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    تعديل
+                                </button>
+                                <button onclick="deleteRegistration('${reg.firebaseId || reg.id}')"
+                                        class="action-btn text-red-600 bg-red-50 hover:bg-red-100">
+                                    <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                    حذف
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `}).join('');
+            }
+        }
+
+        // التحقق من صحة رقم الموبايل
+        function validatePhone(phone) {
+            const phoneRegex = /^01[0-9]{9}$/;
+            return phoneRegex.test(phone);
+        }
+
+        // التحقق من وجود رقم مسجل مسبقاً في Firebase فقط
+        async function isPhoneRegistered(phone, excludeId = null) {
+            try {
+                const isFirebaseRegistered = await isPhoneRegisteredInFirebase(phone, excludeId);
+                return isFirebaseRegistered;
+            } catch (error) {
+                console.warn('فشل التحقق من Firebase:', error);
+                return false;
+            }
+        }
+
+        // إضافة تسجيل جديد
+        document.getElementById('addRegistrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('newName').value.trim();
+            const phone = document.getElementById('newPhone').value.trim();
+            const city = document.getElementById('newCity').value.trim();
+
+            if (name && phone) {
+                // التحقق من صحة رقم الموبايل
+                if (!validatePhone(phone)) {
+                    showNotification('⚠ رقم الموبايل غير صحيح. يجب أن يبدأ بـ 01 ويكون 11 رقم', 'warning');
+                    return;
+                }
+
+                try {
+                    // التحقق من عدم تسجيل الرقم مسبقاً
+                    const isRegistered = await isPhoneRegistered(phone);
+                    if (isRegistered) {
+                        showNotification('⚠ هذا الرقم مسجل مسبقاً. يرجى استخدام رقم آخر', 'warning');
+                        return;
+                    }
+
+                    const registration = {
+                        id: Date.now().toString(),
+                        name: name,
+                        phone: phone,
+                        city: city || '',
+                        timestamp: getEgyptDateTime().fullDateTime,
+                        timestampDate: getEgyptDateTime().dateObject.toISOString(),
+                        source: 'admin_panel',
+                        registeredAt: new Date().toISOString()
+                    };
+
+                    // حفظ البيانات في Firebase فقط
+                    await saveToFirebase(registration);
+
+                    // إعادة تعيين النموذج
+                    document.getElementById('addRegistrationForm').reset();
+                    showNotification('✅ تم إضافة التسجيل بنجاح!', 'success');
+
+                    // تحديث البيانات والعرض
+                    loadData();
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                    showNotification('❌ حدث خطأ أثناء إضافة التسجيل: ' + error.message, 'error');
+                }
+            } else {
+                showNotification('⚠ يرجى ملء جميع الحقول المطلوبة', 'warning');
+            }
+        });
+
+        // البحث
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const registrations = window.registrations || [];
+
+            if (searchTerm === '') {
+                window.filteredRegistrations = [...registrations];
+            } else {
+                window.filteredRegistrations = registrations.filter(reg => 
+                    reg.name.toLowerCase().includes(searchTerm) || 
+                    reg.phone.includes(searchTerm) ||
+                    (reg.city && reg.city.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            updateTable();
+        });
+
+        // مسح البحث
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            window.filteredRegistrations = [...window.registrations];
+            updateTable();
+        }
+
+        // فتح نافذة التعديل
+        function openEditModal(id) {
+            const registration = window.registrations.find(reg => (reg.firebaseId === id || reg.id === id));
+            if (registration) {
+                window.currentEditId = id;
+                window.currentEditFirebaseId = registration.firebaseId;
+                document.getElementById('editId').value = id;
+                document.getElementById('editName').value = registration.name;
+                document.getElementById('editPhone').value = registration.phone;
+                document.getElementById('editCity').value = registration.city || '';
+                document.getElementById('editModal').style.display = 'flex';
+            }
+        }
+
+        // إغلاق نافذة التعديل
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            window.currentEditId = null;
+            window.currentEditFirebaseId = null;
+            document.getElementById('editForm').reset();
+        }
+
+        // تعديل تسجيل
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('editName').value.trim();
+            const phone = document.getElementById('editPhone').value.trim();
+            const city = document.getElementById('editCity').value.trim();
+
+            if (name && phone && window.currentEditId) {
+                // التحقق من صحة رقم الموبايل
+                if (!validatePhone(phone)) {
+                    showNotification('⚠ رقم الموبايل غير صحيح. يجب أن يبدأ بـ 01 ويكون 11 رقم', 'warning');
+                    return;
+                }
+
+                try {
+                    // التحقق من عدم تسجيل الرقم مسبقاً (باستثناء التسجيل الحالي)
+                    const isRegistered = await isPhoneRegistered(phone, window.currentEditId);
+                    if (isRegistered) {
+                        showNotification('⚠ هذا الرقم مسجل مسبقاً. يرجى استخدام رقم آخر', 'warning');
+                        return;
+                    }
+
+                    const updatedRegistration = {
+                        name: name,
+                        phone: phone,
+                        city: city || '',
+                        timestamp: getEgyptDateTime().fullDateTime + ' (محدث)',
+                        timestampDate: getEgyptDateTime().dateObject.toISOString(),
+                        updatedAt: new Date().toISOString()
+                    };
+
+                    // إذا كان هناك firebaseId، قم بالتحديث في Firebase
+                    if (window.currentEditFirebaseId) {
+                        await updateRegistrationInFirebase(window.currentEditFirebaseId, updatedRegistration);
+                        
+                        showNotification('✅ تم تحديث البيانات بنجاح!', 'success');
+                        closeEditModal();
+                        loadData();
+                    } else {
+                        showNotification('❌ لم يتم العثور على التسجيل في قاعدة البيانات', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error updating data:', error);
+                    showNotification('❌ حدث خطأ أثناء تحديث البيانات: ' + error.message, 'error');
+                }
+            } else {
+                showNotification('⚠ يرجى ملء جميع الحقول المطلوبة', 'warning');
+            }
+        });
+
+        // حذف تسجيل
+        async function deleteRegistration(id) {
+            if (confirm('🗑 هل أنت متأكد من حذف هذا التسجيل؟')) {
+                // البحث عن التسجيل للحصول على firebaseId
+                const registration = window.registrations.find(reg => (reg.firebaseId === id || reg.id === id));
+                
+                try {
+                    if (registration && registration.firebaseId) {
+                        // حذف من Firebase
+                        await deleteRegistrationFromFirebase(registration.firebaseId);
+                        showNotification('✅ تم حذف التسجيل بنجاح!', 'success');
+                        loadData();
+                    } else {
+                        showNotification('❌ لم يتم العثور على التسجيل في قاعدة البيانات', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting registration:', error);
+                    showNotification('❌ حدث خطأ أثناء حذف التسجيل', 'error');
+                }
+            }
+        }
+
+        // مسح جميع البيانات
+        async function clearAllData() {
+            if (confirm('🗑 هل أنت متأكد من حذف جميع البيانات؟ هذا الإجراء لا يمكن التراجع عنه!')) {
+                try {
+                    // ملاحظة: حذف جميع البيانات من Firebase يتطلب صلاحيات خاصة
+                    // في هذا الإصدار، سنحذف البيانات واحداً تلو الآخر
+                    const registrations = window.registrations || [];
+                    let deletedCount = 0;
+                    
+                    for (const reg of registrations) {
+                        if (reg.firebaseId) {
+                            await deleteRegistrationFromFirebase(reg.firebaseId);
+                            deletedCount++;
+                        }
+                    }
+                    
+                    showNotification(`✅ تم حذف ${deletedCount} تسجيل بنجاح!`, 'success');
+                    loadData();
+                } catch (error) {
+                    console.error('Error clearing data:', error);
+                    showNotification('❌ حدث خطأ أثناء حذف البيانات', 'error');
+                }
+            }
+        }
+
+        // تصدير البيانات
+        function exportData(format = 'excel') {
+            const registrations = window.registrations || [];
+            if (registrations.length === 0) {
+                showNotification('⚠ لا يوجد بيانات للتصدير', 'warning');
+                return;
+            }
+
+            // تصدير كملف Excel
+            try {
+                // تحضير البيانات لملف Excel
+                const worksheetData = [
+                    ['الاسم', 'رقم الموبايل', 'المدينة/العنوان', 'وقت التسجيل'],
+                    ...registrations.map(reg => [reg.name, reg.phone, reg.city || '', reg.timestamp || 'غير محدد'])
+                ];
+                
+                // إنشاء ورقة عمل
+                const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+                
+                // إنشاء مصنف وإضافة الورقة
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'المسجلين');
+                
+                // تصدير الملف
+                const fileName = `AFAQ_Stores_registrations_${new Date().toISOString().split('T')[0]}.xlsx`;
+                XLSX.writeFile(workbook, fileName);
+                
+                showNotification('📊 تم تصدير البيانات كملف Excel بنجاح!', 'success');
+            } catch (error) {
+                console.error('خطأ في تصدير ملف Excel:', error);
+                showNotification('❌ حدث خطأ أثناء تصدير ملف Excel. حاول مرة أخرى.', 'error');
+            }
+        }
+
+        // تحديث البيانات يدوياً
+        function refreshData() {
+            loadData();
+            showNotification('🔄 تم تحديث البيانات!', 'info');
+        }
+
+        // إظهار الإشعارات
+        function showNotification(message, type = 'info') {
+            // إزالة الإشعارات الموجودة
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+
+            // تحديد لون الإشعار حسب النوع
+            let bgColor = 'bg-orange-500';
+            if (type === 'success') bgColor = 'bg-green-500';
+            if (type === 'error') bgColor = 'bg-red-500';
+            if (type === 'warning') bgColor = 'bg-yellow-500';
+
+            // إنشاء عنصر الإشعار
+            const notification = document.createElement('div');
+            notification.className = `notification ${bgColor} text-white p-4 rounded-lg shadow-lg`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <span class="ml-2">${message}</span>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-white hover:text-gray-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            // إضافة الإشعار إلى الصفحة
+            document.body.appendChild(notification);
+
+            // إزالة الإشعار تلقائياً بعد 3 ثواني
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // تحميل البيانات عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded, waiting for Firebase...');
+            
+            // التحقق من تهيئة Firebase
+            const checkFirebaseInterval = setInterval(() => {
+                if (window.firebaseReady) {
+                    clearInterval(checkFirebaseInterval);
+                    updateConnectionStatus('online');
+                    showNotification('✅ تم الاتصال بقاعدة البيانات بنجاح', 'success');
+                }
+            }, 500);
+            
+            // تحديث البيانات كل 5 ثواني
+            setInterval(loadData, 5000);
+        });
+    </script>
+</body>
+</html>
